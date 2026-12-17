@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Y2K Flip Phone</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5/files/press-start-2p-latin-400-normal.woff2">
 <style>
   @font-face { font-family: 'Press Start 2P'; font-display: swap; src: url('https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5/files/press-start-2p-latin-400-normal.woff2') format('woff2'); }
   @property --accent { syntax: '<color>'; inherits: true; initial-value: #a78bea; }
@@ -30,7 +31,24 @@
   #sparkles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #sparkles span { position: absolute; color: color-mix(in srgb, var(--accent) 30%, #fff); opacity: 0; text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, #fff); animation: twinkle 3.4s ease-in-out infinite; }
   @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: .95; transform: scale(1) rotate(25deg); } }
-  #loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; opacity: .8; pointer-events: none; }
+  /* loading: a pixel hourglass (one SVG unit = one pixel) that runs its sand through, then tips over */
+  #loading {
+    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; pointer-events: none;
+    font: 12px/1 'Press Start 2P', ui-monospace, Menlo, monospace; color: var(--ink);
+  }
+  #loading svg { width: 60px; height: 75px; shape-rendering: crispEdges; animation: hg-tip 2.4s step-end infinite; }
+  .hg-frame { fill: var(--ink); } .hg-glass { fill: color-mix(in srgb, var(--accent) 16%, #fff); } .hg-sand { fill: var(--accent); }
+  .hg-sand { animation: 2.4s step-end infinite; }
+  .hg-t1 { animation-name: hg-out1; } .hg-t2 { animation-name: hg-out2; } .hg-t3 { animation-name: hg-out3; } .hg-st { animation-name: hg-out4; }
+  .hg-b1 { animation-name: hg-in1; } .hg-b2 { animation-name: hg-in2; } .hg-b3 { animation-name: hg-in3; }
+  @keyframes hg-out1 { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
+  @keyframes hg-out2 { 0% { opacity: 1; } 40%, 100% { opacity: 0; } }
+  @keyframes hg-out3 { 0% { opacity: 1; } 60%, 100% { opacity: 0; } }
+  @keyframes hg-out4 { 0% { opacity: 1; } 70%, 100% { opacity: 0; } }
+  @keyframes hg-in1 { 0% { opacity: 0; } 20%, 100% { opacity: 1; } }
+  @keyframes hg-in2 { 0% { opacity: 0; } 40%, 100% { opacity: 1; } }
+  @keyframes hg-in3 { 0% { opacity: 0; } 60%, 100% { opacity: 1; } }
+  @keyframes hg-tip { 0% { transform: rotate(0); } 80% { transform: rotate(45deg); } 86% { transform: rotate(90deg); } 92% { transform: rotate(135deg); } 97%, 100% { transform: rotate(180deg); } }
 
   #panel {
     margin: 16px 16px 16px 0; padding: 22px 20px; border-radius: 30px; overflow: auto;
@@ -113,6 +131,8 @@
     #panel { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: center; align-content: start; }
     #panel > section { grid-column: 1 / -1; }
     #panel > .photo { order: -1; }
+    /* Color and Stickers: no visible title here (the buttons say enough); it stays readable to screen readers */
+    .opt h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
     .switches { display: contents; }
     #panel .switch-row { order: 1; grid-column: auto; justify-content: flex-start; gap: 8px; }
     #panel .switches .switch-row { justify-self: start; }
@@ -122,7 +142,7 @@
     .switch[aria-checked="true"]::after { transform: translateX(19px); }
     .pill { min-height: 36px; padding: 6px 8px; font-size: 13px; }
   }
-  @media (prefers-reduced-motion: reduce) { #sparkles span { animation: none; opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { #sparkles span { animation: none; opacity: .6; } #loading svg, .hg-sand { animation: none; } .hg-b2, .hg-b3 { opacity: 0; } }
 </style>
 <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
@@ -133,7 +153,16 @@
   <main id="stage">
     <div id="sparkles" aria-hidden="true"></div>
     <canvas id="c" aria-label="3D flip phone. Drag to rotate."></canvas>
-    <div id="loading">Loading the 3D phone… (needs internet the first time)</div>
+    <div id="loading" role="status">
+      <svg viewBox="0 0 12 15" aria-hidden="true">
+        <path class="hg-glass" d="M2 2h8v1h-8zM2 3h8v1h-8zM3 4h6v1h-6zM4 5h4v1h-4zM5 6h2v1h-2zM5 7h2v1h-2zM4 8h4v1h-4zM3 9h6v1h-6zM2 10h8v1h-8zM2 11h8v1h-8zM2 12h8v1h-8z"/>
+        <path class="hg-sand hg-t1" d="M2 3h8v1h-8z"/><path class="hg-sand hg-t2" d="M3 4h6v1h-6z"/><path class="hg-sand hg-t3" d="M4 5h4v1h-4z"/>
+        <path class="hg-sand hg-st" d="M5 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2zM5 11h2v1h-2z"/>
+        <path class="hg-sand hg-b1" d="M2 12h8v1h-8z"/><path class="hg-sand hg-b2" d="M3 11h6v1h-6z"/><path class="hg-sand hg-b3" d="M4 10h4v1h-4z"/>
+        <path class="hg-frame" d="M0 0h12v1h-12zM0 1h12v1h-12zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM3 8h1v1h-1zM8 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM10 11h1v1h-1zM1 12h1v1h-1zM10 12h1v1h-1zM0 13h12v1h-12zM0 14h12v1h-12z"/>
+      </svg>
+      <span>Loading...</span>
+    </div>
   </main>
 
   <aside id="panel">
@@ -149,10 +178,10 @@
 
     <section class="photo row two">
       <label class="pill"><input class="vh" type="file" accept="image/*" id="photo-input">Upload photo</label>
-      <button class="pill" id="export-btn">Export</button>
+      <button class="pill" id="export-btn">Save image</button>
     </section>
 
-    <section>
+    <section class="opt">
       <h2>COLOR</h2>
       <div class="row three">
         <button class="pill" data-theme-btn="blue" aria-pressed="false"><i class="dot" style="--c:#9cc8f5"></i>Blue</button>
@@ -161,7 +190,7 @@
       </div>
     </section>
 
-    <section>
+    <section class="opt">
       <h2>STICKERS</h2>
       <div class="row three">
         <button class="pill" data-set="0" aria-pressed="true">Crystal</button>
@@ -1073,11 +1102,11 @@ function buildBackdrop() {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const shuffled = () => { const d = kinds.flatMap(k => Array(k[0]).fill(k)); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 
-  // Positions are laid out once over a very wide strip (x ±2.5, y ±1, in stage half-heights); a narrower
+  // Positions are laid out once over a very wide strip (x ±2.5, y ±0.9, in stage half-heights); a narrower
   // stage simply shows less of it, so nothing jumps around on resize. The middle is left clear for the phone.
   const spots = [];
   for (let tries = 0; tries < 6000; tries++) {
-    const x = (rnd() * 2 - 1) * 2.5, y = (rnd() * 2 - 1) * 1.02;
+    const x = (rnd() * 2 - 1) * 2.5, y = (rnd() * 2 - 1) * 0.9;
     if ((x / 0.3) ** 2 + (y / 0.62) ** 2 < 1) continue;
     if (spots.some(q => Math.hypot(q[0] - x, q[1] - y) < 0.31)) continue;
     spots.push([x, y]);
@@ -1087,15 +1116,32 @@ function buildBackdrop() {
     if (!deck.length) deck = shuffled();
     const [, make, size] = deck.pop(), piece = make(), holder = new THREE.Group();
     piece.rotation.z = (rnd() - 0.5) * 1.4; piece.scale.multiplyScalar(size * (0.9 + rnd() * 0.25));
-    holder.add(piece); holder.position.set(x, y, 0);
-    holder.userData = { reach: Math.abs(x) - size * 1.3, phase: rnd() * Math.PI * 2, speed: 0.35 + rnd() * 0.4 };
+    // half-width and half-height of the piece as it sits, so it can be kept whole inside the frame
+    const box = new THREE.Box3().setFromObject(piece);
+    const hx = Math.max(-box.min.x, box.max.x), hy = Math.max(-box.min.y, box.max.y), top = 1 - hy - EDGE;
+    holder.add(piece); holder.position.set(x, clamp(y, -top, top), 0);
+    holder.userData = { x0: x, hx, hy, phase: rnd() * Math.PI * 2, speed: 0.35 + rnd() * 0.4 };
     backdrop.add(holder);
   });
 }
-// Fit the strip to the stage: one unit is half the stage height, and pieces outside the frame are switched off.
+// Fit the strip to the stage: one unit is half the stage height. No piece is ever cut by the frame: one that
+// would straddle the left or right edge is slid inward until it is whole (or dropped if that would put it on
+// top of a neighbour), and pieces wholly outside are switched off.
+const EDGE = 0.02; // breathing room between a piece and the frame
 function layoutBackdrop() {
   backdrop.scale.setScalar(BACK_D * Math.tan(camera.fov * Math.PI / 360));
-  for (const h of backdrop.children) h.visible = h.userData.reach < camera.aspect;
+  const a = camera.aspect, kept = [], slid = [];
+  for (const h of backdrop.children) {
+    const u = h.userData, lim = a - u.hx - EDGE, ax = Math.abs(u.x0);
+    h.position.x = u.x0; h.visible = ax <= lim;
+    if (h.visible) kept.push(h);
+    else if (ax - u.hx < a && lim > 0.36) { h.position.x = Math.sign(u.x0) * lim; slid.push(h); } // 0.36: stay clear of the phone
+  }
+  for (const h of slid) {
+    const u = h.userData, p = h.position;
+    h.visible = !kept.some(o => Math.abs(o.position.x - p.x) < o.userData.hx + u.hx + EDGE && Math.abs(o.position.y - p.y) < o.userData.hy + u.hy + EDGE);
+    if (h.visible) kept.push(h);
+  }
 }
 // A slow rocking of each piece so the facets catch the light now and then.
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1287,11 +1333,11 @@ function exportImage() {
     const download = () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast('Saved ' + name);
+      toast('Image saved');
     };
     // on phones the share sheet is the way into the photo library; everywhere else, a plain download
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] }))
-      navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') download(); });
+      navigator.share({ files: [file] }).then(() => toast('Image saved'), e => { if (e.name !== 'AbortError') download(); });
     else download();
   }, 'image/png');
 }
@@ -1336,7 +1382,7 @@ function simulateCharm(dt) {
   for (let k = 1; k <= n; k++) { P0.lerpVectors(_from, _to, k / n); stepCharm(dt / n); }
 }
 
-let lastT = performance.now(), camD = 0;
+let lastT = performance.now(), camD = 0, loading = $('#loading');
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; time += dt;
 
@@ -1371,9 +1417,9 @@ function frame(now) {
   camera.position.set(0, view.lookY, camD / view.zoom);
 
   renderer.render(scene, camera);
+  if (loading) { loading.remove(); loading = null; } // the first frame is the slow one (shaders compile); it is on screen now
   requestAnimationFrame(frame);
 }
-$('#loading').remove();
 requestAnimationFrame(frame);
 
 // handle for quick checks from the console
